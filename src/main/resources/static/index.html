@@ -4,13 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Painel demonstrativo da API Torrefação 2026">
+    <meta name="theme-color" content="#211b17">
     <title>Torrefação 2026</title>
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <div class="page-shell">
     <header class="topbar">
-        <a class="brand" href="#inicio" aria-label="Ir ao início">
+        <a class="brand" href="#conteudo" aria-label="Ir ao início">
             <span class="brand-mark" aria-hidden="true">T</span>
             <span>
                 <strong>TORREFAÇÃO</strong>
@@ -30,7 +32,7 @@
         </div>
     </header>
 
-    <main id="inicio">
+    <main id="conteudo">
         <section class="hero" id="visao-geral">
             <div class="hero-copy">
                 <p class="eyebrow">PROJETO SPRING BOOT 2026</p>
@@ -183,14 +185,16 @@
                         <th>Descrição</th>
                         <th>Torra</th>
                         <th>Produtor</th>
+                        <th>Data da torra</th>
                         <th>Peso</th>
+                        <th>Peso mínimo</th>
                         <th>Preço/kg</th>
                         <th>Valor disponível</th>
                         <th>Status</th>
                     </tr>
                     </thead>
                     <tbody id="lotsTableBody">
-                    <tr><td colspan="8" class="empty-state">Carregando dados...</td></tr>
+                    <tr><td colspan="10" class="empty-state">Carregando dados...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -204,10 +208,10 @@
                     <h3>Produtores</h3>
                     <ul class="entity-list" id="producersList"><li>Carregando...</li></ul>
                 </article>
-                <article class="api-card">
+                <article class="api-card" id="apiHealthCard" aria-live="polite">
                     <p class="eyebrow">SAÚDE DA APLICAÇÃO</p>
-                    <h3><span class="large-status-dot"></span> API operacional</h3>
-                    <p>O endpoint <code>GET /api/health</code> confirma que o servidor está respondendo.</p>
+                    <h3><span class="large-status-dot"></span> <span id="apiHealthTitle">Verificando API</span></h3>
+                    <p id="apiHealthDescription">Consultando o endpoint <code>GET /api/health</code>...</p>
                     <a href="/api/health" target="_blank" rel="noreferrer">Abrir resposta da API →</a>
                 </article>
             </div>
@@ -221,6 +225,9 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript>
+    <div class="noscript-message">Ative o JavaScript do navegador para usar os cadastros e consultar a API.</div>
+</noscript>
 <script src="/js/app.js" defer></script>
 </body>
 </html>

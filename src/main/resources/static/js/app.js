@@ -10,6 +10,7 @@ let toastTimer;
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const decimal = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+const localDate = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
 
 async function request(url, options = {}) {
     const response = await fetch(url, {
@@ -20,9 +21,17 @@ async function request(url, options = {}) {
     });
 
     const contentType = response.headers.get("content-type") || "";
-    const body = contentType.includes("application/json")
-        ? await response.json()
-        : await response.text();
+    let body;
+    if (contentType.includes("application/json")) {
+        const rawBody = await response.text();
+        try {
+            body = rawBody ? JSON.parse(rawBody) : null;
+        } catch {
+            body = rawBody;
+        }
+    } else {
+        body = await response.text();
+    }
 
     if (!response.ok) {
         const fieldMessages = body?.fields ? Object.values(body.fields).join(" • ") : "";
@@ -50,13 +59,22 @@ function setBusy(button, busy, busyText) {
 async function checkHealth() {
     const status = document.querySelector("#apiStatus");
     const label = document.querySelector("#apiStatusText");
+    const card = document.querySelector("#apiHealthCard");
+    const title = document.querySelector("#apiHealthTitle");
+    const description = document.querySelector("#apiHealthDescription");
     try {
         const result = await request(endpoints.health);
         status.className = "api-status online";
         label.textContent = result === "OK" ? "API online" : "API respondendo";
+        card.classList.remove("offline");
+        title.textContent = "API operacional";
+        description.innerHTML = "O endpoint <code>GET /api/health</code> confirma que o servidor está respondendo.";
     } catch {
         status.className = "api-status offline";
         label.textContent = "API indisponível";
+        card.classList.add("offline");
+        title.textContent = "API indisponível";
+        description.innerHTML = "Não foi possível consultar <code>GET /api/health</code>. Confirme se a aplicação está em execução.";
     }
 }
 
@@ -114,7 +132,7 @@ function renderSelects() {
 function renderLots() {
     const body = document.querySelector("#lotsTableBody");
     if (!state.lots.length) {
-        body.innerHTML = `<tr><td colspan="8" class="empty-state">Nenhum lote cadastrado. Use o formulário ou carregue os exemplos.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="10" class="empty-state">Nenhum lote cadastrado. Use o formulário ou carregue os exemplos.</td></tr>`;
         return;
     }
 
@@ -124,16 +142,24 @@ function renderLots() {
             <td>${escapeHtml(lot.descricao)}</td>
             <td>${escapeHtml(lot.perfilTorraNome)}</td>
             <td>${escapeHtml(lot.produtorCafeNome || "Não informado")}</td>
+            <td>${formatDate(lot.dataTorra)}</td>
             <td>${decimal.format(Number(lot.pesoDisponivel))} kg</td>
+            <td>${decimal.format(Number(lot.pesoMinimo))} kg</td>
             <td>${currency.format(Number(lot.precoPorQuilograma))}</td>
             <td>${currency.format(Number(lot.valorDisponivel))}</td>
-            <td><span class="status-badge">${escapeHtml(lot.status)}</span></td>
+            <td><span class="status-badge ${lot.status === "INATIVO" ? "inactive" : ""}">${escapeHtml(lot.status)}</span></td>
         </tr>`).join("");
 }
 
 function renderLotsError() {
     document.querySelector("#lotsTableBody").innerHTML =
-        `<tr><td colspan="8" class="empty-state">Não foi possível carregar os lotes. Confirme se a aplicação está em execução.</td></tr>`;
+        `<tr><td colspan="10" class="empty-state">Não foi possível carregar os lotes. Confirme se a aplicação está em execução.</td></tr>`;
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(`${value}T00:00:00Z`);
+    return Number.isNaN(date.getTime()) ? escapeHtml(value) : localDate.format(date);
 }
 
 function renderEntityLists() {
@@ -295,3 +321,4 @@ document.querySelector("#loadDemoButton").addEventListener("click", async event 
 
 checkHealth();
 loadData();
+setInterval(checkHealth, 30000);
