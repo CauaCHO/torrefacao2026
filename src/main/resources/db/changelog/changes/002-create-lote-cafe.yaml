@@ -1,0 +1,134 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-01-create-lote-cafe
+      author: curso-spring-2026
+      comment: Cria a tabela principal de lotes de café.
+      changes:
+        - createTable:
+            tableName: lote_cafe
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_lote_cafe
+                    nullable: false
+              - column:
+                  name: codigo_lote
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: descricao
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: peso_disponivel
+                  type: NUMERIC(18,3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: preco_por_quilograma
+                  type: NUMERIC(18,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_torra
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: perfil_torra_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: lote_cafe
+
+  - changeSet:
+      id: 002-02-unique-codigo-lote
+      author: curso-spring-2026
+      comment: Garante a unicidade global do código do lote.
+      changes:
+        - addUniqueConstraint:
+            tableName: lote_cafe
+            columnNames: codigo_lote
+            constraintName: uk_lote_cafe_codigo_lote
+      rollback:
+        - dropUniqueConstraint:
+            tableName: lote_cafe
+            constraintName: uk_lote_cafe_codigo_lote
+
+  - changeSet:
+      id: 002-03-foreign-key-perfil-torra
+      author: curso-spring-2026
+      comment: Liga cada lote de café ao seu perfil de torra.
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: lote_cafe
+            baseColumnNames: perfil_torra_id
+            referencedTableName: perfil_torra
+            referencedColumnNames: id
+            constraintName: fk_lote_cafe_perfil_torra
+            onDelete: RESTRICT
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: lote_cafe
+            constraintName: fk_lote_cafe_perfil_torra
+
+  - changeSet:
+      id: 002-04-check-peso-disponivel
+      author: curso-spring-2026
+      comment: Impede peso negativo inclusive fora da aplicação Java.
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE lote_cafe
+              ADD CONSTRAINT ck_lote_cafe_peso_disponivel
+              CHECK (peso_disponivel >= 0)
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE lote_cafe
+              DROP CONSTRAINT ck_lote_cafe_peso_disponivel
+
+  - changeSet:
+      id: 002-05-check-preco-por-quilograma
+      author: curso-spring-2026
+      comment: Impede preço negativo inclusive fora da aplicação Java.
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE lote_cafe
+              ADD CONSTRAINT ck_lote_cafe_preco_por_quilograma
+              CHECK (preco_por_quilograma >= 0)
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE lote_cafe
+              DROP CONSTRAINT ck_lote_cafe_preco_por_quilograma
+
+  - changeSet:
+      id: 002-06-check-status-lote-cafe
+      author: curso-spring-2026
+      comment: Restringe o status aos valores definidos no enum Java.
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE lote_cafe
+              ADD CONSTRAINT ck_lote_cafe_status
+              CHECK (status IN ('ATIVO', 'INATIVO'))
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE lote_cafe
+              DROP CONSTRAINT ck_lote_cafe_status

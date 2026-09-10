@@ -1,0 +1,630 @@
+{
+  "info": {
+    "_postman_id": "3c71f495-481c-44cf-a773-afe7c6cf814b",
+    "name": "Torrefação 2026 - Aula 07",
+    "description": "Coleção de demonstração e testes da API REST do projeto Torrefação 2026. Execute as requisições na ordem apresentada ou use o Collection Runner. A primeira requisição cria valores únicos para a execução; os cadastros seguintes armazenam automaticamente os IDs dos recursos. A coleção não contém senhas, tokens, cookies ou outras credenciais.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "perfilTorraId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "produtorCafeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "loteCafeId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "runSuffix",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cnpjDemo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "idInexistente",
+      "value": "999999999",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Preparação",
+      "description": "Confirma que a API está disponível e prepara dados únicos para a execução completa.",
+      "item": [
+        {
+          "name": "00 - Health check e preparar execução",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const timestamp = String(Date.now());",
+                  "const aleatorio = String(Math.floor(Math.random() * 1000)).padStart(3, '0');",
+                  "const sufixo = timestamp + aleatorio;",
+                  "const cnpj = timestamp.slice(-13) + String(Math.floor(Math.random() * 10));",
+                  "pm.collectionVariables.set('runSuffix', sufixo);",
+                  "pm.collectionVariables.set('cnpjDemo', cnpj);",
+                  "pm.collectionVariables.unset('perfilTorraId');",
+                  "pm.collectionVariables.unset('produtorCafeId');",
+                  "pm.collectionVariables.unset('loteCafeId');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status deve ser 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Aplicação deve responder OK', function () {",
+                  "    pm.expect(pm.response.text().trim()).to.eql('OK');",
+                  "});",
+                  "pm.test('Dados únicos da execução devem estar definidos', function () {",
+                  "    pm.expect(pm.collectionVariables.get('runSuffix')).to.not.be.empty;",
+                  "    pm.expect(pm.collectionVariables.get('cnpjDemo')).to.match(/^\\d{14}$/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health",
+            "description": "Verifica se a aplicação está em execução. Antes do envio, reinicia as variáveis da demonstração e gera valores únicos."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 - Perfis de torra",
+      "description": "Caminho feliz completo do recurso Perfil de Torra: cadastro, listagem e consulta por ID.",
+      "item": [
+        {
+          "name": "01 - Cadastrar perfil de torra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Perfil deve ser criado com 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Resposta deve ser JSON', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Perfil criado deve possuir os dados esperados', function () {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(body.nome).to.eql('Torra Média ' + pm.collectionVariables.get('runSuffix'));",
+                  "    pm.expect(body.status).to.eql('ATIVO');",
+                  "});",
+                  "pm.test('Cabeçalho Location deve apontar para o perfil criado', function () {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.include('/api/perfis-torra/' + body.id);",
+                  "});",
+                  "pm.collectionVariables.set('perfilTorraId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Torra Média {{runSuffix}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/perfis-torra",
+            "description": "Cadastra um perfil com nome único e guarda o ID retornado em {{perfilTorraId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Listar perfis de torra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listagem de perfis deve retornar 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Resposta deve ser uma lista', function () {",
+                  "    pm.expect(lista).to.be.an('array');",
+                  "});",
+                  "pm.test('Lista deve conter o perfil recém-criado', function () {",
+                  "    const id = Number(pm.collectionVariables.get('perfilTorraId'));",
+                  "    pm.expect(lista.some(item => item.id === id)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/perfis-torra",
+            "description": "Lista todos os perfis e confirma a presença do perfil criado nesta execução."
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Buscar perfil de torra por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consulta do perfil deve retornar 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Deve retornar o perfil solicitado', function () {",
+                  "    pm.expect(body.id).to.eql(Number(pm.collectionVariables.get('perfilTorraId')));",
+                  "    pm.expect(body.nome).to.eql('Torra Média ' + pm.collectionVariables.get('runSuffix'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/perfis-torra/{{perfilTorraId}}",
+            "description": "Consulta o perfil usando o ID capturado no cadastro."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Produtores de café",
+      "description": "Caminho feliz completo do recurso Produtor de Café: cadastro, listagem e consulta por ID.",
+      "item": [
+        {
+          "name": "04 - Cadastrar produtor de café",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Produtor deve ser criado com 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Produtor criado deve possuir os dados esperados', function () {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(body.nome).to.eql('Fazenda Serra Azul ' + pm.collectionVariables.get('runSuffix'));",
+                  "    pm.expect(body.cnpj).to.eql(pm.collectionVariables.get('cnpjDemo'));",
+                  "    pm.expect(body.status).to.eql('ATIVO');",
+                  "});",
+                  "pm.test('Cabeçalho Location deve apontar para o produtor criado', function () {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.include('/api/produtores-cafe/' + body.id);",
+                  "});",
+                  "pm.collectionVariables.set('produtorCafeId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fazenda Serra Azul {{runSuffix}}\",\n  \"cnpj\": \"{{cnpjDemo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/produtores-cafe",
+            "description": "Cadastra um produtor com CNPJ de 14 dígitos exclusivo desta execução e guarda o ID em {{produtorCafeId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Listar produtores de café",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listagem de produtores deve retornar 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Resposta deve ser uma lista', function () {",
+                  "    pm.expect(lista).to.be.an('array');",
+                  "});",
+                  "pm.test('Lista deve conter o produtor recém-criado', function () {",
+                  "    const id = Number(pm.collectionVariables.get('produtorCafeId'));",
+                  "    pm.expect(lista.some(item => item.id === id)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/produtores-cafe",
+            "description": "Lista todos os produtores e confirma a presença do produtor criado nesta execução."
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Buscar produtor de café por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consulta do produtor deve retornar 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Deve retornar o produtor solicitado', function () {",
+                  "    pm.expect(body.id).to.eql(Number(pm.collectionVariables.get('produtorCafeId')));",
+                  "    pm.expect(body.cnpj).to.eql(pm.collectionVariables.get('cnpjDemo'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/produtores-cafe/{{produtorCafeId}}",
+            "description": "Consulta o produtor usando o ID capturado no cadastro."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Lotes de café",
+      "description": "Caminho feliz completo do recurso Lote de Café: cadastro relacionado, listagem e consulta por ID.",
+      "item": [
+        {
+          "name": "07 - Cadastrar lote de café relacionado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Lote deve ser criado com 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Lote criado deve possuir os dados e cálculo esperados', function () {",
+                  "    pm.expect(body.id).to.be.a('number');",
+                  "    pm.expect(body.codigoLote).to.eql('LCF-' + pm.collectionVariables.get('runSuffix'));",
+                  "    pm.expect(Number(body.valorDisponivel)).to.eql(1163.65);",
+                  "    pm.expect(body.status).to.eql('ATIVO');",
+                  "});",
+                  "pm.test('Lote deve referenciar o perfil e o produtor criados', function () {",
+                  "    pm.expect(body.perfilTorraId).to.eql(Number(pm.collectionVariables.get('perfilTorraId')));",
+                  "    pm.expect(body.produtorCafeId).to.eql(Number(pm.collectionVariables.get('produtorCafeId')));",
+                  "});",
+                  "pm.test('Cabeçalho Location deve apontar para o lote criado', function () {",
+                  "    pm.expect(pm.response.headers.get('Location')).to.include('/api/lotes-cafe/' + body.id);",
+                  "});",
+                  "pm.collectionVariables.set('loteCafeId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoLote\": \"LCF-{{runSuffix}}\",\n  \"descricao\": \"Mantiqueira Doce com notas de chocolate\",\n  \"pesoDisponivel\": 18.5,\n  \"precoPorQuilograma\": 62.90,\n  \"pesoMinimo\": 3,\n  \"perfilTorraId\": {{perfilTorraId}},\n  \"produtorCafeId\": {{produtorCafeId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lotes-cafe",
+            "description": "Cadastra um lote associado ao perfil e ao produtor criados anteriormente. Guarda o ID em {{loteCafeId}}."
+          },
+          "response": []
+        },
+        {
+          "name": "08 - Listar lotes de café",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Listagem de lotes deve retornar 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const lista = pm.response.json();",
+                  "pm.test('Resposta deve ser uma lista', function () {",
+                  "    pm.expect(lista).to.be.an('array');",
+                  "});",
+                  "pm.test('Lista deve conter o lote recém-criado', function () {",
+                  "    const id = Number(pm.collectionVariables.get('loteCafeId'));",
+                  "    pm.expect(lista.some(item => item.id === id)).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/lotes-cafe",
+            "description": "Lista todos os lotes e confirma a presença do lote criado nesta execução."
+          },
+          "response": []
+        },
+        {
+          "name": "09 - Buscar lote de café por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Consulta do lote deve retornar 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Deve retornar o lote solicitado', function () {",
+                  "    pm.expect(body.id).to.eql(Number(pm.collectionVariables.get('loteCafeId')));",
+                  "    pm.expect(body.codigoLote).to.eql('LCF-' + pm.collectionVariables.get('runSuffix'));",
+                  "});",
+                  "pm.test('Relacionamentos devem aparecer na resposta', function () {",
+                  "    pm.expect(body.perfilTorraNome).to.be.a('string').and.not.be.empty;",
+                  "    pm.expect(body.produtorCafeNome).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/lotes-cafe/{{loteCafeId}}",
+            "description": "Consulta o lote usando o ID capturado no cadastro e verifica seus relacionamentos."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Cenários de erro",
+      "description": "Demonstra o contrato padronizado ApiError para validação 400, JSON malformado 400, recurso inexistente 404 e conflito 409.",
+      "item": [
+        {
+          "name": "10 - Lote inválido - 400 Bad Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Entrada inválida deve retornar 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Resposta deve seguir o contrato ApiError', function () {",
+                  "    pm.expect(body.timestamp).to.be.a('string');",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body.error).to.eql('Bad Request');",
+                  "    pm.expect(body.message).to.eql('Um ou mais campos são inválidos');",
+                  "    pm.expect(body.path).to.eql('/api/lotes-cafe');",
+                  "    pm.expect(body.fields).to.be.an('object');",
+                  "});",
+                  "pm.test('Resposta deve identificar os campos inválidos', function () {",
+                  "    ['codigoLote', 'descricao', 'pesoDisponivel', 'precoPorQuilograma', 'pesoMinimo', 'perfilTorraId', 'produtorCafeId'].forEach(function (campo) {",
+                  "        pm.expect(body.fields).to.have.property(campo);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoLote\": \"\",\n  \"descricao\": \"\",\n  \"pesoDisponivel\": -1,\n  \"precoPorQuilograma\": -1,\n  \"pesoMinimo\": -1,\n  \"perfilTorraId\": 0,\n  \"produtorCafeId\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lotes-cafe",
+            "description": "Envia campos inválidos de propósito e valida o status 400 e o mapa fields."
+          },
+          "response": []
+        },
+        {
+          "name": "11 - Lote inexistente - 404 Not Found",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Recurso inexistente deve retornar 404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Resposta deve seguir o contrato ApiError', function () {",
+                  "    pm.expect(body.timestamp).to.be.a('string');",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body.error).to.eql('Not Found');",
+                  "    pm.expect(body.message).to.eql('Lote de café não encontrado');",
+                  "    pm.expect(body.path).to.eql('/api/lotes-cafe/' + pm.collectionVariables.get('idInexistente'));",
+                  "    pm.expect(body.fields).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/lotes-cafe/{{idInexistente}}",
+            "description": "Consulta um ID intencionalmente inexistente e valida o status 404."
+          },
+          "response": []
+        },
+        {
+          "name": "12 - Código de lote repetido - 409 Conflict",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Código repetido deve retornar 409', function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Resposta deve seguir o contrato ApiError', function () {",
+                  "    pm.expect(body.timestamp).to.be.a('string');",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body.error).to.eql('Conflict');",
+                  "    pm.expect(body.message).to.eql('Código do lote já cadastrado');",
+                  "    pm.expect(body.path).to.eql('/api/lotes-cafe');",
+                  "    pm.expect(body.fields).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoLote\": \"LCF-{{runSuffix}}\",\n  \"descricao\": \"Tentativa duplicada do lote de demonstração\",\n  \"pesoDisponivel\": 10,\n  \"precoPorQuilograma\": 50,\n  \"pesoMinimo\": 2,\n  \"perfilTorraId\": {{perfilTorraId}},\n  \"produtorCafeId\": {{produtorCafeId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lotes-cafe",
+            "description": "Repete o código cadastrado no passo 07 e valida o status 409."
+          },
+          "response": []
+        },
+        {
+          "name": "13 - JSON malformado - 400 Bad Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('JSON malformado deve retornar 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Resposta deve seguir o contrato ApiError para JSON inválido', function () {",
+                  "    pm.expect(body.timestamp).to.be.a('string');",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body.error).to.eql('Bad Request');",
+                  "    pm.expect(body.message).to.eql('JSON ausente ou inválido');",
+                  "    pm.expect(body.path).to.eql('/api/lotes-cafe');",
+                  "    pm.expect(body.fields).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoLote\": \"JSON-INVALIDO\"\n  \"descricao\": \"Falta uma vírgula entre os campos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/lotes-cafe",
+            "description": "Envia propositalmente um JSON sem vírgula entre os campos. O corpo deve permanecer malformado para demonstrar o tratamento de HttpMessageNotReadableException."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

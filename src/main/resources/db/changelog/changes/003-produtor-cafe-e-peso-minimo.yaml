@@ -1,0 +1,160 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-01-create-produtor-cafe
+      author: curso-spring-2026
+      comment: Cria a entidade produtor de café identificada por CNPJ.
+      changes:
+        - createTable:
+            tableName: produtor_cafe
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_produtor_cafe
+                    nullable: false
+              - column:
+                  name: nome
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cnpj
+                  type: VARCHAR(14)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropTable:
+            tableName: produtor_cafe
+
+  - changeSet:
+      id: 003-02-unique-cnpj-produtor-cafe
+      author: curso-spring-2026
+      changes:
+        - addUniqueConstraint:
+            tableName: produtor_cafe
+            columnNames: cnpj
+            constraintName: uk_produtor_cafe_cnpj
+      rollback:
+        - dropUniqueConstraint:
+            tableName: produtor_cafe
+            constraintName: uk_produtor_cafe_cnpj
+
+  - changeSet:
+      id: 003-03-check-status-produtor-cafe
+      author: curso-spring-2026
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE produtor_cafe
+              ADD CONSTRAINT ck_produtor_cafe_status
+              CHECK (status IN ('ATIVO', 'INATIVO'))
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE produtor_cafe
+              DROP CONSTRAINT ck_produtor_cafe_status
+
+  - changeSet:
+      id: 003-04-add-peso-minimo-lote-cafe
+      author: curso-spring-2026
+      comment: Adiciona primeiro como nullable para preservar os lotes existentes.
+      changes:
+        - addColumn:
+            tableName: lote_cafe
+            columns:
+              - column:
+                  name: peso_minimo
+                  type: NUMERIC(18,3)
+      rollback:
+        - dropColumn:
+            tableName: lote_cafe
+            columnName: peso_minimo
+
+  - changeSet:
+      id: 003-05-fill-peso-minimo-lote-cafe
+      author: curso-spring-2026
+      comment: Preenche as linhas antigas antes de tornar a coluna obrigatória.
+      changes:
+        - update:
+            tableName: lote_cafe
+            columns:
+              - column:
+                  name: peso_minimo
+                  valueNumeric: 0
+            where: peso_minimo IS NULL
+      rollback:
+        - update:
+            tableName: lote_cafe
+            columns:
+              - column:
+                  name: peso_minimo
+                  value: null
+
+  - changeSet:
+      id: 003-06-not-null-peso-minimo-lote-cafe
+      author: curso-spring-2026
+      changes:
+        - addNotNullConstraint:
+            tableName: lote_cafe
+            columnName: peso_minimo
+            columnDataType: NUMERIC(18,3)
+      rollback:
+        - dropNotNullConstraint:
+            tableName: lote_cafe
+            columnName: peso_minimo
+            columnDataType: NUMERIC(18,3)
+
+  - changeSet:
+      id: 003-07-check-peso-minimo-lote-cafe
+      author: curso-spring-2026
+      changes:
+        - sql:
+            sql: >
+              ALTER TABLE lote_cafe
+              ADD CONSTRAINT ck_lote_cafe_peso_minimo
+              CHECK (peso_minimo >= 0)
+      rollback:
+        - sql:
+            sql: >
+              ALTER TABLE lote_cafe
+              DROP CONSTRAINT ck_lote_cafe_peso_minimo
+
+  - changeSet:
+      id: 003-08-add-produtor-cafe-lote-cafe
+      author: curso-spring-2026
+      comment: Produtor é opcional para manter compatibilidade com lotes existentes.
+      changes:
+        - addColumn:
+            tableName: lote_cafe
+            columns:
+              - column:
+                  name: produtor_cafe_id
+                  type: BIGINT
+      rollback:
+        - dropColumn:
+            tableName: lote_cafe
+            columnName: produtor_cafe_id
+
+  - changeSet:
+      id: 003-09-foreign-key-lote-cafe-produtor-cafe
+      author: curso-spring-2026
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: lote_cafe
+            baseColumnNames: produtor_cafe_id
+            referencedTableName: produtor_cafe
+            referencedColumnNames: id
+            constraintName: fk_lote_cafe_produtor_cafe
+            onDelete: RESTRICT
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: lote_cafe
+            constraintName: fk_lote_cafe_produtor_cafe

@@ -1,0 +1,3 @@
+CREATE DATABASE torrefacao2026_test OWNER torrefacao_app;
+CREATE DATABASE torrefacao2026_diff OWNER torrefacao_app;
+CREATE DATABASE torrefacao2026_reference OWNER torrefacao_app;

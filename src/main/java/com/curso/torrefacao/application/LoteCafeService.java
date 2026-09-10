@@ -1,0 +1,75 @@
+package com.curso.torrefacao.application;
+
+import com.curso.torrefacao.domain.LoteCafe;
+import com.curso.torrefacao.domain.PerfilTorra;
+import com.curso.torrefacao.domain.ProdutorCafe;
+import com.curso.torrefacao.repository.LoteCafeRepository;
+import com.curso.torrefacao.repository.PerfilTorraRepository;
+import com.curso.torrefacao.repository.ProdutorCafeRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Service
+public class LoteCafeService {
+
+    private final LoteCafeRepository loteCafeRepository;
+    private final PerfilTorraRepository perfilTorraRepository;
+    private final ProdutorCafeRepository produtorCafeRepository;
+
+    public LoteCafeService(
+            LoteCafeRepository loteCafeRepository,
+            PerfilTorraRepository perfilTorraRepository,
+            ProdutorCafeRepository produtorCafeRepository) {
+        this.loteCafeRepository = loteCafeRepository;
+        this.perfilTorraRepository = perfilTorraRepository;
+        this.produtorCafeRepository = produtorCafeRepository;
+    }
+
+    @Transactional
+    public LoteCafe cadastrar(
+            LoteCafe loteCafe,
+            Long perfilTorraId,
+            Long produtorCafeId) {
+        if (loteCafeRepository.existsByCodigoLote(loteCafe.getCodigoLote())) {
+            throw new RecursoDuplicadoException("Código do lote já cadastrado");
+        }
+
+        PerfilTorra perfilTorra = perfilTorraRepository.findById(perfilTorraId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Perfil de torra não encontrado"));
+        perfilTorra.adicionarLote(loteCafe);
+
+        if (produtorCafeId != null) {
+            ProdutorCafe produtorCafe = produtorCafeRepository.findById(produtorCafeId)
+                    .orElseThrow(() -> new RecursoNaoEncontradoException(
+                            "Produtor de café não encontrado"));
+            loteCafe.associarProdutor(produtorCafe);
+        }
+
+        return loteCafeRepository.save(loteCafe);
+    }
+
+    @Transactional(readOnly = true)
+    public LoteCafe buscarPorId(Long id) {
+        return loteCafeRepository.buscarPorIdComRelacionamentos(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Lote de café não encontrado"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<LoteCafe> listar() {
+        return loteCafeRepository.buscarTodosComRelacionamentos();
+    }
+
+    @Transactional
+    public LoteCafe adicionarPeso(Long id, BigDecimal quantidade) {
+        LoteCafe loteCafe = loteCafeRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Lote de café não encontrado"));
+        loteCafe.adicionarPeso(quantidade);
+        return loteCafe;
+    }
+}

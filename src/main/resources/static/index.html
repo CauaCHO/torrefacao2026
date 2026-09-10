@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Painel demonstrativo da API Torrefação 2026">
+    <title>Torrefação 2026</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="page-shell">
+    <header class="topbar">
+        <a class="brand" href="#inicio" aria-label="Ir ao início">
+            <span class="brand-mark" aria-hidden="true">T</span>
+            <span>
+                <strong>TORREFAÇÃO</strong>
+                <small>controle de lotes</small>
+            </span>
+        </a>
+
+        <nav class="nav-links" aria-label="Navegação principal">
+            <a href="#visao-geral">Visão geral</a>
+            <a href="#cadastros">Cadastros</a>
+            <a href="#lotes">Lotes</a>
+        </nav>
+
+        <div class="api-status" id="apiStatus" title="Situação da API">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="apiStatusText">Verificando API</span>
+        </div>
+    </header>
+
+    <main id="inicio">
+        <section class="hero" id="visao-geral">
+            <div class="hero-copy">
+                <p class="eyebrow">PROJETO SPRING BOOT 2026</p>
+                <h1>Do produtor à torra,<br><em>cada lote sob controle.</em></h1>
+                <p class="hero-description">
+                    Uma API para organizar perfis de torra, produtores e lotes de café,
+                    com rastreabilidade, validações e persistência em PostgreSQL.
+                </p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#cadastros">Cadastrar dados</a>
+                    <button class="button button-secondary" id="loadDemoButton" type="button">
+                        Carregar exemplos
+                    </button>
+                </div>
+            </div>
+
+            <div class="roast-card" aria-label="Resumo do sistema">
+                <div class="roast-ring">
+                    <div>
+                        <span id="heroLotCount">0</span>
+                        <small>LOTES</small>
+                    </div>
+                </div>
+                <p>Inventário atualizado pela API REST</p>
+                <div class="roast-meta">
+                    <span>Java 21</span>
+                    <span>PostgreSQL</span>
+                    <span>Liquibase</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="metrics" aria-label="Indicadores">
+            <article class="metric-card">
+                <p>Perfis de torra</p>
+                <strong id="profileCount">0</strong>
+                <span>classificações cadastradas</span>
+            </article>
+            <article class="metric-card">
+                <p>Produtores</p>
+                <strong id="producerCount">0</strong>
+                <span>origens registradas</span>
+            </article>
+            <article class="metric-card metric-highlight">
+                <p>Peso disponível</p>
+                <strong id="availableWeight">0,00 kg</strong>
+                <span>somado entre os lotes</span>
+            </article>
+            <article class="metric-card">
+                <p>Valor em estoque</p>
+                <strong id="inventoryValue">R$ 0,00</strong>
+                <span>calculado pelo domínio</span>
+            </article>
+        </section>
+
+        <section class="section" id="cadastros">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">OPERAÇÕES DA API</p>
+                    <h2>Cadastros</h2>
+                </div>
+                <p>Os formulários enviam requisições <code>POST</code> para os controllers do projeto.</p>
+            </div>
+
+            <div class="forms-grid">
+                <article class="form-card">
+                    <div class="card-number">01</div>
+                    <h3>Perfil de torra</h3>
+                    <p>Classifique os lotes como torra clara, média ou escura.</p>
+                    <form id="profileForm">
+                        <label for="profileName">Nome do perfil</label>
+                        <input id="profileName" name="nome" maxlength="120" placeholder="Ex.: Torra Média" required>
+                        <button class="button button-dark" type="submit">Salvar perfil</button>
+                    </form>
+                </article>
+
+                <article class="form-card">
+                    <div class="card-number">02</div>
+                    <h3>Produtor de café</h3>
+                    <p>Registre a origem do grão usando nome e CNPJ.</p>
+                    <form id="producerForm">
+                        <label for="producerName">Nome do produtor</label>
+                        <input id="producerName" name="nome" maxlength="150" placeholder="Ex.: Fazenda Serra Azul" required>
+
+                        <label for="producerCnpj">CNPJ</label>
+                        <input id="producerCnpj" name="cnpj" inputmode="numeric" maxlength="18" placeholder="14 dígitos" required>
+                        <button class="button button-dark" type="submit">Salvar produtor</button>
+                    </form>
+                </article>
+
+                <article class="form-card form-card-wide">
+                    <div class="card-number">03</div>
+                    <h3>Novo lote de café</h3>
+                    <p>Informe os dados comerciais e relacione o lote a um perfil de torra.</p>
+                    <form id="lotForm" class="lot-form">
+                        <div>
+                            <label for="lotCode">Código único</label>
+                            <input id="lotCode" name="codigoLote" maxlength="50" placeholder="LCF-2026-001" required>
+                        </div>
+                        <div class="field-grow">
+                            <label for="lotDescription">Descrição sensorial</label>
+                            <input id="lotDescription" name="descricao" maxlength="150" placeholder="Notas de chocolate e caramelo" required>
+                        </div>
+                        <div>
+                            <label for="lotWeight">Peso disponível (kg)</label>
+                            <input id="lotWeight" name="pesoDisponivel" type="number" min="0" step="0.001" placeholder="18,500" required>
+                        </div>
+                        <div>
+                            <label for="lotPrice">Preço por kg (R$)</label>
+                            <input id="lotPrice" name="precoPorQuilograma" type="number" min="0" step="0.01" placeholder="62,90" required>
+                        </div>
+                        <div>
+                            <label for="lotMinimum">Peso mínimo (kg)</label>
+                            <input id="lotMinimum" name="pesoMinimo" type="number" min="0" step="0.001" placeholder="3,000" required>
+                        </div>
+                        <div>
+                            <label for="lotProfile">Perfil de torra</label>
+                            <select id="lotProfile" name="perfilTorraId" required>
+                                <option value="">Cadastre um perfil primeiro</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="lotProducer">Produtor (opcional)</label>
+                            <select id="lotProducer" name="produtorCafeId">
+                                <option value="">Sem produtor informado</option>
+                            </select>
+                        </div>
+                        <div class="form-action">
+                            <button class="button button-primary" type="submit">Cadastrar lote</button>
+                        </div>
+                    </form>
+                </article>
+            </div>
+        </section>
+
+        <section class="section data-section" id="lotes">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DADOS PERSISTIDOS</p>
+                    <h2>Lotes cadastrados</h2>
+                </div>
+                <button class="text-button" id="refreshButton" type="button">↻ Atualizar dados</button>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descrição</th>
+                        <th>Torra</th>
+                        <th>Produtor</th>
+                        <th>Peso</th>
+                        <th>Preço/kg</th>
+                        <th>Valor disponível</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody id="lotsTableBody">
+                    <tr><td colspan="8" class="empty-state">Carregando dados...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="support-grid">
+                <article>
+                    <h3>Perfis de torra</h3>
+                    <ul class="entity-list" id="profilesList"><li>Carregando...</li></ul>
+                </article>
+                <article>
+                    <h3>Produtores</h3>
+                    <ul class="entity-list" id="producersList"><li>Carregando...</li></ul>
+                </article>
+                <article class="api-card">
+                    <p class="eyebrow">SAÚDE DA APLICAÇÃO</p>
+                    <h3><span class="large-status-dot"></span> API operacional</h3>
+                    <p>O endpoint <code>GET /api/health</code> confirma que o servidor está respondendo.</p>
+                    <a href="/api/health" target="_blank" rel="noreferrer">Abrir resposta da API →</a>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>Torrefação 2026</span>
+        <p>Projeto didático • Spring Boot • API REST • PostgreSQL</p>
+    </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

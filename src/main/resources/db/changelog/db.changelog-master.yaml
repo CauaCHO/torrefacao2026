@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-create-perfil-torra.yaml
+  - include:
+      file: db/changelog/changes/002-create-lote-cafe.yaml
+  - include:
+      file: db/changelog/changes/003-produtor-cafe-e-peso-minimo.yaml
