@@ -100,6 +100,15 @@ O profile `prod` não lê o `.env` local. Em implantação, `DB_URL`, `DB_USERNA
 
 O projeto não escolhe um ambiente implicitamente; ative `dev` de forma explícita.
 
+### Maneira mais fácil no Windows
+
+Com o Docker Desktop aberto e o `.env` configurado, dê dois cliques em
+[`INICIAR-SISTEMA.bat`](INICIAR-SISTEMA.bat). O iniciador prepara o PostgreSQL,
+executa a aplicação e abre o painel no navegador. Mantenha a janela aberta enquanto
+estiver usando o sistema; para encerrar, pressione `Ctrl+C`.
+
+### Pelo terminal
+
 Windows PowerShell:
 
 ```powershell

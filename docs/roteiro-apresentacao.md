@@ -9,18 +9,19 @@ Faça esta preparação com antecedência:
 1. Abra no VS Code a pasta que contém o `pom.xml`.
 2. Inicie o Docker Desktop e confirme que o PostgreSQL está em execução.
 3. Confira se o arquivo `.env` local possui a senha correta. Não abra nem compartilhe esse arquivo durante a apresentação.
-4. Abra um terminal no VS Code e inicie a aplicação:
+4. No Windows, a maneira mais simples é dar dois cliques em `INICIAR-SISTEMA.bat`. Ele inicia o banco, executa a aplicação e abre o painel automaticamente.
+5. Como alternativa, abra um terminal no VS Code e inicie manualmente a aplicação:
 
    ```powershell
    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
    ```
 
-5. Espere aparecer a mensagem de que o servidor iniciou na porta `8080`.
-6. Deixe esse terminal aberto. Fechá-lo ou pressionar `Ctrl+C` encerra o sistema.
-7. Abra `http://localhost:8080` e, se o banco estiver vazio, clique em **Carregar exemplos**.
-8. Importe no Postman o arquivo [`Torrefacao2026-Aula07.postman_collection.json`](../postman/Torrefacao2026-Aula07.postman_collection.json).
-9. Confira na coleção se `baseUrl` é `http://localhost:8080`.
-10. Faça uma execução de ensaio usando **Run collection**, uma iteração e a ordem original.
+6. Espere aparecer a mensagem de que o servidor iniciou na porta `8080`.
+7. Deixe a janela aberta. Fechá-la ou pressionar `Ctrl+C` encerra o sistema.
+8. Abra `http://localhost:8080` e, se o banco estiver vazio, clique em **Carregar exemplos**.
+9. Importe no Postman o arquivo [`Torrefacao2026-Aula07.postman_collection.json`](../postman/Torrefacao2026-Aula07.postman_collection.json).
+10. Confira na coleção se `baseUrl` é `http://localhost:8080`.
+11. Faça uma execução de ensaio usando **Run collection**, uma iteração e a ordem original.
 
 Se a máquina precisar de uma configuração específica de Java, faça-a antes de iniciar o Maven. Na máquina usada durante o desenvolvimento foi necessário informar no PowerShell:
 
