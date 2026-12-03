@@ -3,6 +3,9 @@ package com.curso.torrefacao.application;
 import com.curso.torrefacao.domain.LoteCafe;
 import com.curso.torrefacao.domain.PerfilTorra;
 import com.curso.torrefacao.domain.ProdutorCafe;
+import com.curso.torrefacao.domain.Status;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.curso.torrefacao.repository.LoteCafeRepository;
 import com.curso.torrefacao.repository.PerfilTorraRepository;
 import com.curso.torrefacao.repository.ProdutorCafeRepository;
@@ -66,10 +69,28 @@ public class LoteCafeService {
 
     @Transactional
     public LoteCafe adicionarPeso(Long id, BigDecimal quantidade) {
-        LoteCafe loteCafe = loteCafeRepository.findById(id)
+        return movimentarPeso(id, quantidade, true);
+    }
+
+    @Transactional
+    public LoteCafe retirarPeso(Long id, BigDecimal quantidade) {
+        return movimentarPeso(id, quantidade, false);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<LoteCafe> pesquisar(Status status, Long perfilId, Pageable pagina) {
+        return loteCafeRepository.pesquisar(status, perfilId, pagina);
+    }
+
+    private LoteCafe movimentarPeso(Long id, BigDecimal quantidade, boolean entrada) {
+        LoteCafe loteCafe = loteCafeRepository.bloquearPorId(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Lote de café não encontrado"));
-        loteCafe.adicionarPeso(quantidade);
-        return loteCafe;
+        if (entrada) {
+            loteCafe.adicionarPeso(quantidade);
+        } else {
+            loteCafe.retirarPeso(quantidade);
+        }
+        return buscarPorId(id);
     }
 }

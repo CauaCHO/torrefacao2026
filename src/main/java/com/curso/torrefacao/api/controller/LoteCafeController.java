@@ -5,16 +5,24 @@ import com.curso.torrefacao.api.dto.LoteCafeResponse;
 import com.curso.torrefacao.api.mapper.LoteCafeMapper;
 import com.curso.torrefacao.application.LoteCafeService;
 import com.curso.torrefacao.domain.LoteCafe;
+import com.curso.torrefacao.domain.Status;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -50,4 +58,33 @@ public class LoteCafeController {
     public List<LoteCafeResponse> listar() {
         return service.listar().stream().map(mapper::toResponse).toList();
     }
+
+    @GetMapping("/pesquisa")
+    public PaginaLotes pesquisar(@RequestParam(required = false) Status status,
+                                 @RequestParam(required = false) Long perfilTorraId,
+                                 @RequestParam(defaultValue = "0") int pagina,
+                                 @RequestParam(defaultValue = "20") int tamanho) {
+        if (pagina < 0 || tamanho < 1 || tamanho > 100) {
+            throw new IllegalArgumentException("Página deve ser não negativa e tamanho entre 1 e 100");
+        }
+        var resultado = service.pesquisar(status, perfilTorraId,
+                PageRequest.of(pagina, tamanho, Sort.by("id")));
+        return new PaginaLotes(resultado.getContent().stream().map(mapper::toResponse).toList(),
+                pagina, tamanho, resultado.getTotalElements(), resultado.getTotalPages());
+    }
+
+    @PostMapping("/{id}/estoque/entradas")
+    public LoteCafeResponse registrarEntrada(@PathVariable Long id, @Valid @RequestBody MovimentoPeso request) {
+        return mapper.toResponse(service.adicionarPeso(id, request.quantidade()));
+    }
+
+    @PostMapping("/{id}/estoque/saidas")
+    public LoteCafeResponse registrarSaida(@PathVariable Long id, @Valid @RequestBody MovimentoPeso request) {
+        return mapper.toResponse(service.retirarPeso(id, request.quantidade()));
+    }
+
+    public record MovimentoPeso(@NotNull @Positive @Digits(integer = 15, fraction = 3) BigDecimal quantidade) {}
+
+    public record PaginaLotes(List<LoteCafeResponse> itens, int pagina, int tamanho,
+                              long totalElementos, int totalPaginas) {}
 }
