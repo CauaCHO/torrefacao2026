@@ -207,3 +207,34 @@ O rascunho será produzido em `target/liquibase-diff/changelog-gerado.yaml`. Rev
 - [Evidência de execução](docs/evidencia-execucao.md)
 - [Roteiro de apresentação](docs/roteiro-apresentacao.md)
 - [Coleção Postman](postman/README.md)
+## API autenticada
+
+A API usa Bearer JWT. Para criar o primeiro administrador, defina
+`INITIAL_ADMIN_LOGIN` e `INITIAL_ADMIN_PASSWORD` no `.env` local antes de iniciar.
+Use uma senha com pelo menos 12 caracteres e até 72 bytes. Após criar a conta,
+remova a senha de inicialização do arquivo. Em produção, configure `JWT_SECRET`
+com pelo menos 32 bytes aleatórios codificados em Base64. No perfil local,
+sem essa variável, a chave muda a cada reinício.
+
+No Postman, envie `POST /api/auth/login` com `login` e `senha` no JSON.
+Na autorização das requisições seguintes, selecione **Bearer Token** e use o
+`accessToken` retornado. Para renovar ou encerrar a sessão, envie o
+`refreshToken` no JSON em `POST /api/auth/refresh` ou `POST /api/auth/logout`.
+Na renovação, guarde o novo par retornado. Reutilizar um refresh token antigo
+revoga a família da sessão.
+
+`ADMIN` pode cadastrar operadores via `POST /api/admin/operadores`, consultar
+`GET /api/admin/auditoria` e inativar lotes. `OPERADOR` pode cadastrar e consultar
+clientes e vendas e operar o estoque. A documentação Swagger está na rota
+`/swagger-ui/index.html`. O relatório JaCoCo fica em `target/site/jacoco/index.html`
+após executar os testes.
+
+Importe a coleção [Estoque, vendas e segurança](postman/Torrefacao2026-Aulas08-17.postman_collection.json).
+Preencha o login e a senha somente na sessão local do Postman. Para testar a venda,
+informe um `loteId` ativo com saldo e ajuste a quantidade conforme o mínimo do lote.
+
+Para registrar o responsável por uma venda, cadastre o colaborador com um token
+de administrador em `POST /api/colaboradores`, enviando `nome` e `cpf`. A API
+valida os dígitos do CPF e retorna apenas o ID e o nome. Informe esse ID como
+`colaboradorId` no corpo da venda. O campo é opcional para preservar a
+compatibilidade com vendas e clientes da versão anterior.

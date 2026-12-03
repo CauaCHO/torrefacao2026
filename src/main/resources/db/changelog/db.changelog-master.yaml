@@ -5,3 +5,9 @@ databaseChangeLog:
       file: db/changelog/changes/002-create-lote-cafe.yaml
   - include:
       file: db/changelog/changes/003-produtor-cafe-e-peso-minimo.yaml
+  - include:
+      file: db/changelog/changes/004-clientes-vendas.sql
+  - include:
+      file: db/changelog/changes/005-seguranca.sql
+  - include:
+      file: db/changelog/changes/006-colaboradores.sql

@@ -8,12 +8,17 @@ import com.curso.torrefacao.domain.LoteCafe;
 import com.curso.torrefacao.domain.Status;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -82,6 +87,21 @@ public class LoteCafeController {
     public LoteCafeResponse registrarSaida(@PathVariable Long id, @Valid @RequestBody MovimentoPeso request) {
         return mapper.toResponse(service.retirarPeso(id, request.quantidade()));
     }
+
+    @PutMapping("/{id}/dados")
+    public LoteCafeResponse atualizar(@PathVariable Long id, @Valid @RequestBody AtualizacaoLote request) {
+        return mapper.toResponse(service.atualizar(id, request.descricao(), request.precoPorQuilograma()));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> inativar(@PathVariable Long id) {
+        service.inativar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    public record AtualizacaoLote(
+            @NotBlank @Size(max = 150) String descricao,
+            @NotNull @PositiveOrZero @Digits(integer = 16, fraction = 2) BigDecimal precoPorQuilograma) {}
 
     public record MovimentoPeso(@NotNull @Positive @Digits(integer = 15, fraction = 3) BigDecimal quantidade) {}
 

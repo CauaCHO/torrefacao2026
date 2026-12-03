@@ -82,15 +82,32 @@ public class LoteCafeService {
         return loteCafeRepository.pesquisar(status, perfilId, pagina);
     }
 
+    @Transactional
+    public LoteCafe atualizar(Long id, String descricao, BigDecimal preco) {
+        LoteCafe lote = bloquear(id);
+        lote.alterarDescricao(descricao);
+        lote.alterarPrecoPorQuilograma(preco);
+        return buscarPorId(id);
+    }
+
+    @Transactional
+    public void inativar(Long id) {
+        bloquear(id).inativar();
+    }
+
     private LoteCafe movimentarPeso(Long id, BigDecimal quantidade, boolean entrada) {
-        LoteCafe loteCafe = loteCafeRepository.bloquearPorId(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException(
-                        "Lote de café não encontrado"));
+        LoteCafe loteCafe = bloquear(id);
         if (entrada) {
             loteCafe.adicionarPeso(quantidade);
         } else {
             loteCafe.retirarPeso(quantidade);
         }
         return buscarPorId(id);
+    }
+
+    private LoteCafe bloquear(Long id) {
+        return loteCafeRepository.bloquearPorId(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Lote de café não encontrado"));
     }
 }

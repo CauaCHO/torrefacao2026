@@ -7,6 +7,7 @@ const endpoints = {
 
 const state = { profiles: [], producers: [], lots: [] };
 let toastTimer;
+let acesso;
 
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const decimal = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 3 });
@@ -15,9 +16,11 @@ const localDate = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
 async function request(url, options = {}) {
     const response = await fetch(url, {
         ...options,
-        headers: options.body
-            ? { "Content-Type": "application/json; charset=utf-8", ...(options.headers || {}) }
-            : options.headers
+        headers: {
+            ...(options.body && { "Content-Type": "application/json; charset=utf-8" }),
+            ...(acesso && url !== "/api/auth/login" && { Authorization: "Bearer " + acesso }),
+            ...options.headers
+        }
     });
 
     const contentType = response.headers.get("content-type") || "";
@@ -35,6 +38,10 @@ async function request(url, options = {}) {
 
     if (!response.ok) {
         const fieldMessages = body?.fields ? Object.values(body.fields).join(" • ") : "";
+        if (response.status === 401) {
+            acesso = undefined;
+            throw new Error("Entre com um login e uma senha válidos.");
+        }
         throw new Error(fieldMessages || body?.message || `A operação retornou ${response.status}`);
     }
 
@@ -320,5 +327,17 @@ document.querySelector("#loadDemoButton").addEventListener("click", async event 
 });
 
 checkHealth();
-loadData();
+document.querySelector("#loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const formulario = event.currentTarget;
+    try {
+        const dados = Object.fromEntries(new FormData(formulario));
+        const tokens = await request("/api/auth/login", { method: "POST", body: JSON.stringify(dados) });
+        acesso = tokens.accessToken;
+        formulario.reset();
+        await loadData();
+    } catch (error) {
+        showToast(error.message, true);
+    }
+});
 setInterval(checkHealth, 30000);

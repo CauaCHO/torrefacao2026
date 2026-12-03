@@ -65,6 +65,12 @@ public class ApiExceptionHandler {
                 Map.of());
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> tratarRegraInvalida(
+            IllegalArgumentException exception, HttpServletRequest request) {
+        return resposta(HttpStatus.BAD_REQUEST, exception.getMessage(), request, Map.of());
+    }
+
     private ResponseEntity<ApiError> resposta(
             HttpStatus status,
             String mensagem,
