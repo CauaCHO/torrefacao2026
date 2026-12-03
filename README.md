@@ -1,7 +1,7 @@
 # Torrefação 2026
 
 <p align="center">
-  <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExNXlndW10NjY1NTY0eXVpbmtodG01Mm03cHlrNjg0b2Qwd244ODJ4bSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/65J8DxZ9ojfBxBl3Gw/giphy.gif" alt="GIF animado da Torrefação 2026" width="400">
+  <img src="https://media1.tenor.com/m/n5g_KnyvNcwAAAAC/conex%C3%A3o-gr%C3%A3os-conex%C3%A3ogr%C3%A3os.gif" alt="GIF animado Conexão Grãos" width="400">
 </p>
 
 API didática em Spring Boot para controlar lotes de café de uma torrefação artesanal. O núcleo segue o escopo REST das Aulas 02 a 07 e inclui um painel web demonstrativo que consome a própria API.
